@@ -1079,3 +1079,9 @@ button {
   .phototropism-flow .flow-step{padding:4px 9px;font-size:11pt;line-height:1.4}
   .phototropism-flow .flow-arrow{font-size:14pt;line-height:1.05}
 }
+
+#submitInvestigation .inquiry-highlight{
+  background:#fff4f2;
+  border-radius:3px;
+  padding:0 .15em;
+}

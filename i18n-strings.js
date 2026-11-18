@@ -323,7 +323,7 @@ A 與 D：下部遮光處理	A and D: blocking light below the tip
 引用至少兩組的比較，說明數據如何支持你的推論。	Compare at least two setups. Explain how the data support your conclusion.
 繼續延伸探究 →	Continue to the extension →
 完成主探究及延伸的記錄與分析後，遞交並鎖定答案，才開放學習重點。	Complete the records and analysis for both inquiries, then submit and lock your answers to open the learning points.
-遞交探究，查看學習重點	Submit the inquiry and view learning points
+觀看學習重點以回答反思題目	View learning points to answer the reflection question
 從證據走向解釋	From evidence to explanation
 植物向光生長的機制	How plants grow towards light
 植物因光照方向而產生的定向生長反應稱為「向光性」；向光源生長屬於「正向光性」。	Phototropism is directional growth in response to the direction of light. Growth towards light is positive phototropism.
