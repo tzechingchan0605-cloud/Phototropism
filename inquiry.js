@@ -130,38 +130,36 @@ function mainObservationText(obs) {
 function mainObservationComplete(obs) {
   return !!obs && !!DIRECTIONS[obs.direction];
 }
-function mainObservationScore(r) {
-  if (!newExperiment(r))
-    return (
-      Object.keys(GROUPS).filter(
-        (id) =>
-          r.observations[id] ===
-          (groupDefinitions(r)[id].bend ? "bend" : "straight"),
-      ).length / 2
-    );
+function observationCounts(r) {
   const groups = Object.keys(groupDefinitions(r));
-  const correct = groups.reduce(
-    (sum, id) =>
-      sum +
-      mainObservationFields(r).filter(
-        (key) => r.observations[id]?.[key] === mainModel(id, r)[key],
-      ).length,
-    0,
-  );
-  if (!threeStage(r)) return correct / 6;
-  const tipCorrect = TIP_IDS.reduce(
-    (sum, id) =>
-      sum +
-      tipObservationFields(r).filter(
-        (key) => r.tipInquiry.observations[id]?.[key] === tipModel(id, r)[key],
-      ).length,
-    0,
-  );
-  return (
-    Math.round(
-      (correct / (mainObservationFields(r).length * 3) + tipCorrect / (tipObservationFields(r).length * 2)) * 100,
-    ) / 100
-  );
+  const mainFields = mainObservationFields(r);
+  const tipFields = tipObservationFields(r);
+  const mainTotal = groups.length * (newExperiment(r) ? mainFields.length : 1);
+  const mainCorrect = groups.reduce((sum, id) => {
+    if (!newExperiment(r)) {
+      const expected = groupDefinitions(r)[id].bend ? "bend" : "straight";
+      return sum + Number(r.observations[id] === expected);
+    }
+    return sum + mainFields.filter(
+      (key) => r.observations[id]?.[key] === mainModel(id, r)[key],
+    ).length;
+  }, 0);
+  const tipTotal = threeStage(r) ? TIP_IDS.length * tipFields.length : 0;
+  const tipCorrect = threeStage(r)
+    ? TIP_IDS.reduce(
+        (sum, id) => sum + tipFields.filter(
+          (key) => r.tipInquiry.observations[id]?.[key] === tipModel(id, r)[key],
+        ).length,
+        0,
+      )
+    : 0;
+  return { mainCorrect, mainTotal, tipCorrect, tipTotal };
+}
+function mainObservationScore(r) {
+  const { mainCorrect, mainTotal, tipCorrect, tipTotal } = observationCounts(r);
+  const main = mainCorrect / mainTotal;
+  if (!tipTotal) return main * 2;
+  return Math.round((main + tipCorrect / tipTotal) * 100) / 100;
 }
 function assumptionsFor(r) {
   return newExperiment(r) ? ASSUMPTIONS : LEGACY_ASSUMPTIONS;

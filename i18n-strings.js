@@ -344,6 +344,13 @@ VL3 · 植物向光生長｜作答會自動傳送至 VL3 Google 收集端，供�
 開始你的探究	Start your inquiry
 填寫學習者資料以建立紀錄。姓名、班別、電郵、作答及操作紀錄會先保留本機備份；設定 VL3 雲端後會上傳至 Google 收集端，供教師查看。自填電郵用作識別，並非已驗證的 Google 身分。	Enter your details to create a record. Your name, class, email, answers and actions are backed up in this browser first. After the VL3 cloud is set up, they are uploaded to the Google collector for your teacher. The email you enter identifies your record; it is not a verified Google identity.
 姓名	Name
+學生	Student
+進度	Progress
+觀察準確度	Observation accuracy
+總用時	Total time
+更新時間	Last updated
+學習報告	Learning report
+查看紀錄	View record
 班別及學號	Class and student number
 電郵地址	Email address
 進入實驗室 →	Enter the lab →

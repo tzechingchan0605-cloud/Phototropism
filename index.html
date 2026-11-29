@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#087b78" />
     <title>幼芽為甚麼向光生長？｜IBL-VL3</title>
-    <link rel="stylesheet" href="styles.css?version=19-reflection-button" />
+    <link rel="stylesheet" href="styles.css?version=19-teacher-table" />
     <script src="excel.js" defer></script>
-    <script src="i18n-strings.js?paper=ws3-v19-reflection-button" defer></script>
-    <script src="i18n.js?version=19" defer></script>
+    <script src="i18n-strings.js?version=19-teacher-table" defer></script>
+    <script src="i18n.js?version=19-teacher-table" defer></script>
     <script src="cloud-config.js" defer></script>
     <script src="cloud-bridge.js" defer></script>
     <script src="cloud-sync.js" defer></script>
     <script src="tip-inquiry.js" defer></script>
-    <script src="inquiry.js?version=19-highlights" defer></script>
+    <script src="inquiry.js?version=19-teacher-table" defer></script>
     <script src="rubric.js?version=19" defer></script>
-    <script src="app.js?version=19-highlights" defer></script>
+    <script src="app.js?version=19-teacher-table" defer></script>
     <script src="paper-content.js?paper=ws3-v19-reflection-button" defer></script>
     <script src="paper-ui.js?paper=ws3-v19-reflection-button" defer></script>
   </head>
@@ -469,19 +469,30 @@
         <iframe id="paperPreview" title="紙本工作紙預覽" hidden></iframe>
       </section>
       <div class="table-wrap">
-        <table class="vl3-table">
+        <table class="vl3-table teacher-table">
           <thead>
             <tr>
-              <th>姓名</th>
-              <th>班別</th>
-              <th>狀態</th>
-              <th>紀錄</th>
+              <th scope="col">學生</th>
+              <th scope="col">班別及學號</th>
+              <th scope="col">進度</th>
+              <th scope="col">觀察準確度</th>
+              <th scope="col">總用時</th>
+              <th scope="col">更新時間</th>
+              <th scope="col">學習報告</th>
             </tr>
           </thead>
           <tbody id="teacherRows"></tbody>
         </table>
       </div>
       <p id="importStatus" role="status"></p>
+    </dialog>
+    <dialog id="teacherReportDialog" class="vl3-dialog" aria-labelledby="teacherReportTitle">
+      <h2 id="teacherReportTitle">學習報告</h2>
+      <div class="vl3-actions">
+        <button id="closeTeacherReport" type="button" class="secondary" autofocus>關閉</button>
+        <button id="printTeacherReport" type="button" class="secondary">列印 PDF</button>
+      </div>
+      <div id="teacherReportContent"></div>
     </dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <section id="printReport"></section>

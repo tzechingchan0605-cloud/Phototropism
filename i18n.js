@@ -50,6 +50,8 @@ window.VL3Language = (() => {
     const source = normalise(value);
     if (Object.hasOwn(dictionary, source)) return dictionary[source];
     let match;
+    if ((match = /^(\d+) 分 (\d+) 秒$/.exec(source)))
+      return `${match[1]} min ${match[2]} sec`;
     if ((match = /^等待同步：(\d+) 份紀錄；本機備份已保留。$/.exec(source)))
       return `Waiting to sync: ${match[1]} record(s). Local backups are kept.`;
     if (

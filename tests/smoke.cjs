@@ -604,6 +604,29 @@ async function flow(p, student = true) {
     await login(p, "教師", "tzechingchan0605@gmail.com");
     await authenticate(p);
     assert.match(await p.locator("#teacherRows").innerText(), /陳小明/);
+    assert.deepEqual(await p.locator(".teacher-table th").allTextContents(), [
+      "學生", "班別及學號", "進度", "觀察準確度", "總用時", "更新時間", "學習報告",
+    ]);
+    const cells = p.locator("#teacherRows tr").first().locator("td");
+    assert.match(await cells.nth(0).innerText(), /陳小明/);
+    assert.equal(await cells.nth(2).innerText(), "已完成");
+    assert.equal(await cells.nth(3).innerText(), "5 / 5");
+    assert.match(await cells.nth(4).innerText(), /^\d+ 分 \d+ 秒$/);
+    assert.match(await cells.nth(5).innerText(), /^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}$/);
+    await p.getByRole("button", { name: "查看紀錄" }).click();
+    assert(await p.locator("#teacherReportDialog").isVisible());
+    assert.match(await p.locator("#teacherReportContent").innerText(), /陳小明/);
+    await p.evaluate(() => {
+      window.print = () => {
+        window.teacherPrintTitle = document.title;
+        window.dispatchEvent(new Event("afterprint"));
+      };
+    });
+    await p.click("#printTeacherReport");
+    assert.equal(await p.evaluate(() => window.teacherPrintTitle), "VL3_S4A-05_陳小明");
+    await p.click("#closeTeacherReport");
+    assert(await p.locator("#teacherReportDialog").isHidden());
+
     const x = p.waitForEvent("download");
     await p.click("#exportExcel");
     await (await x).saveAs("/tmp/vl3-records.xlsx");

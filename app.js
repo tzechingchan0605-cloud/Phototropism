@@ -920,6 +920,41 @@ function mergeRecords(local, remote) {
     String(a.createdAt).localeCompare(String(b.createdAt)),
   );
 }
+function totalSeconds(r) {
+  return Math.round(Object.values(r.phaseDurations).reduce((a, b) => a + b, 0));
+}
+const teacherUpdateFormat = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "Asia/Hong_Kong",
+});
+function teacherRow(r, index) {
+  const { mainCorrect, mainTotal, tipCorrect, tipTotal } = observationCounts(r);
+  const seconds = totalSeconds(r);
+  const updated = Date.parse(r.savedAt);
+  const progress = complete(r) ? "complete" : r.submittedAt ? "reflection" : "active";
+  return `<tr>
+    <td data-student-text><strong>${esc(r.profile.name)}</strong><small>${esc(r.profile.email)}</small></td>
+    <td data-student-text>${esc(r.profile.classInfo)}</td>
+    <td><span class="teacher-progress" data-progress="${progress}">${statusOf(r)}</span></td>
+    <td>${mainCorrect + tipCorrect} / ${mainTotal + tipTotal}</td>
+    <td>${Number.isFinite(seconds) && seconds >= 0 ? `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒` : "—"}</td>
+    <td>${Number.isFinite(updated) ? teacherUpdateFormat.format(updated) : "—"}</td>
+    <td><button type="button" class="secondary" data-report="${index}">查看紀錄</button></td>
+  </tr>`;
+}
+const teacherReportDialog = $("#teacherReportDialog");
+function viewTeacherReport(record) {
+  $("#teacherReportContent").innerHTML = report(record);
+  VL3Language.translateTree($("#teacherReportContent"));
+  $("#printTeacherReport").onclick = () => printRecord(record);
+  teacherReportDialog.showModal();
+}
+$("#closeTeacherReport").onclick = () => teacherReportDialog.close();
+teacherReportDialog.addEventListener("close", () => {
+  $("#teacherReportContent").replaceChildren();
+  $("#printTeacherReport").onclick = null;
+});
 async function teacherDashboard(password) {
   if (!teacher()) return false;
   const generation = ++dashboardGeneration;
@@ -944,17 +979,11 @@ async function teacherDashboard(password) {
     $("#teacherStatus").textContent =
       `已完整讀取 ${remote.length} 份雲端紀錄；按 ID／版本合併本機備份後共 ${sharedRecords.length} 份。匯出前會重新讀取全部雲端分頁。`;
     $("#teacherRows").innerHTML =
-      sharedRecords
-        .map(
-          (r, i) =>
-            `<tr><td data-student-text>${esc(r.profile.name)}</td><td data-student-text>${esc(r.profile.classInfo)}</td><td>${statusOf(r)}</td><td><button class="secondary" data-report="${i}">列印 PDF</button></td></tr>`,
-        )
-        .join("") || '<tr><td colspan="4">暫無學生紀錄。</td></tr>';
-    $$("[data-report]").forEach(
-      (button) =>
-        (button.onclick = () =>
-          printRecord(clone(sharedRecords[+button.dataset.report]))),
-    );
+      sharedRecords.map(teacherRow).join("") ||
+      '<tr><td colspan="7">暫無學生紀錄。</td></tr>';
+    $("#teacherRows").querySelectorAll("[data-report]").forEach((button) => {
+      button.onclick = () => viewTeacherReport(sharedRecords[Number(button.dataset.report)]);
+    });
     return true;
   } catch (e) {
     if (generation !== dashboardGeneration) return false;
@@ -1591,7 +1620,7 @@ async function exportExcel() {
         limitationText(r),
         f.evidence || "",
         f.reflection,
-        Math.round(Object.values(r.phaseDurations).reduce((a, b) => a + b, 0)),
+        totalSeconds(r),
         ...extraFields.map(([id]) => {
           if (id === "extSides" || Object.hasOwn(EXT_CLOZE_ANSWERS, id)) return f[id] ? answerOption(id, f[id], r) : "";
           if (id === "knowledgeName") return f[id] ? ({ positive: "正向光性", negative: "負向光性" }[f[id]] || "") : "";

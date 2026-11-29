@@ -1085,3 +1085,48 @@ button {
   border-radius:3px;
   padding:0 .15em;
 }
+
+#teacherDialog {
+  width: min(1120px, 95vw);
+}
+.teacher-table {
+  min-width: 840px;
+  font-size: 14px;
+}
+.teacher-table th {
+  background: #edf6f1;
+  white-space: nowrap;
+}
+.teacher-table td {
+  vertical-align: middle;
+}
+.teacher-table td:nth-child(n + 3) {
+  white-space: nowrap;
+}
+.teacher-table small {
+  display: block;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.teacher-table button {
+  padding: 5px 10px;
+}
+.teacher-progress {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eff4f4;
+  font-size: 0.9em;
+  font-weight: 700;
+}
+.teacher-progress[data-progress="complete"] {
+  background: var(--mint);
+  color: #17664f;
+}
+.teacher-progress[data-progress="reflection"] {
+  background: #fff1dc;
+  color: #84500d;
+}
+#teacherReportContent img {
+  max-width: 100%;
+}

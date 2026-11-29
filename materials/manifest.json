@@ -1,15 +1,15 @@
 {
   "material_revision": 3,
-  "version": "ws3-vl19-c9abb3a2cbfc",
+  "version": "ws3-vl19-96fb05d92f08",
   "experiment_version": 19,
   "sources": {
-    "index.html": "8f25a871aa05589cee044391f11d8923c3358705cc93521c2a655e37972c93f0",
-    "app.js": "c50540540ca9363d8e96b277227b2f758b8329b9e3fd8ba07eb75ccc506307fd",
-    "inquiry.js": "dca51061129d36784c9ac03d72ad80ae80dc692b82a465ef14b677117c93438b",
+    "index.html": "ce36f9e69fa20a6590ccd84a35c317b258db1f331dce84ccb162e5c68dc1c797",
+    "app.js": "d1ac250b999f00114fbdb102ebc9e05d3896a9d3bf7a78a1b0ba599384f0b912",
+    "inquiry.js": "40a7334e96509b35827432893d7f15ddedc4251025eb771117f9297d97164e5f",
     "tip-inquiry.js": "79984b5e34fe4e43a073c3c28da7dd979fef2cdf77c74c9ebec76e38a5e2070e",
     "excel.js": "83a36eadb68f191423e6d9666457cee55568499acc1d7e13dee23810333ab92c",
-    "i18n.js": "2b05ec5903cd291b02c2b090d10c1f4e0e5caa8947a07474986fcbb02b57b8ac",
-    "i18n-strings.js": "c93d99d992ce1dd415f0205a28c4206cca554143a92ceb05a2908c21c38f692d",
+    "i18n.js": "257d2a8e5e31cda2f52c42d02348697cd1bfa26c44e7766e9b00d431b0968c9e",
+    "i18n-strings.js": "00d4f824a2fd3eb8a89cb5bb24252e9f7f0491130da84b27c7259f6a3615d690",
     "paper-content.js": "ecb3c3dcfaf3df4eddf7ec78a7c367733d317fef36d055648ba68c08888ba4b7",
     "materials/print.css": "1057525f4b96c3e1d42de54df3ba4f63462b5a546b26c86c42e2381417c84921",
     "scripts/build-materials.cjs": "8b47e70ef7cab9dccea939071e5f6b44b1cce242de29474422ad1786020179a4",
@@ -23,106 +23,106 @@
       "title": "完整學生版",
       "pages": 4,
       "code": "studentPDF",
-      "path": "materials/VL3_WS3_student_zh-Hant_ws3-vl19-c9abb3a2cbfc.pdf",
-      "filename": "VL3_WS3_student_zh-Hant_ws3-vl19-c9abb3a2cbfc.pdf",
+      "path": "materials/VL3_WS3_student_zh-Hant_ws3-vl19-96fb05d92f08.pdf",
+      "filename": "VL3_WS3_student_zh-Hant_ws3-vl19-96fb05d92f08.pdf",
       "mime": "application/pdf",
-      "sha256": "03b3895b9e6f259b16129c2eb8e63f4894260d3eb09d289ebafede4e58ae277f",
-      "preview": "materials/VL3_WS3_student_zh-Hant_ws3-vl19-c9abb3a2cbfc.html"
+      "sha256": "4b9c00279b37008c69f6f7ac2ee8542d1113c7033216b569d495549c3b8ce083",
+      "preview": "materials/VL3_WS3_student_zh-Hant_ws3-vl19-96fb05d92f08.html"
     },
     {
       "language": "zh-Hant",
       "title": "完整學生版",
       "pages": 4,
       "code": "studentWord",
-      "path": "materials/VL3_WS3_student_zh-Hant_ws3-vl19-c9abb3a2cbfc.docx",
-      "filename": "VL3_WS3_student_zh-Hant_ws3-vl19-c9abb3a2cbfc.docx",
+      "path": "materials/VL3_WS3_student_zh-Hant_ws3-vl19-96fb05d92f08.docx",
+      "filename": "VL3_WS3_student_zh-Hant_ws3-vl19-96fb05d92f08.docx",
       "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "sha256": "fd8ff9fbaae60fee00799bde2e80816af30151de1dfa3dc7864ee038071791bc"
+      "sha256": "4bf4f75c67470bc1cbdcadafa9f65d02ddf2951e6a97067135088f150fdc2e3a"
     },
     {
       "language": "zh-Hant",
       "title": "完整連參考答案版",
       "pages": 4,
       "code": "answersPDF",
-      "path": "materials/VL3_WS3_answers_zh-Hant_ws3-vl19-c9abb3a2cbfc.pdf",
-      "filename": "VL3_WS3_answers_zh-Hant_ws3-vl19-c9abb3a2cbfc.pdf",
+      "path": "materials/VL3_WS3_answers_zh-Hant_ws3-vl19-96fb05d92f08.pdf",
+      "filename": "VL3_WS3_answers_zh-Hant_ws3-vl19-96fb05d92f08.pdf",
       "mime": "application/pdf",
-      "sha256": "1620e4f5ab396f7cba52eb0da4aaa09fd076b3055ae3d5725320775f4c99bae8",
-      "preview": "materials/VL3_WS3_answers_zh-Hant_ws3-vl19-c9abb3a2cbfc.html"
+      "sha256": "a59620edb506715c5dd18bebe9640e8341639dd39978ca5cb7a5cdc9d98896c9",
+      "preview": "materials/VL3_WS3_answers_zh-Hant_ws3-vl19-96fb05d92f08.html"
     },
     {
       "language": "zh-Hant",
       "title": "完整連參考答案版",
       "pages": 4,
       "code": "answersWord",
-      "path": "materials/VL3_WS3_answers_zh-Hant_ws3-vl19-c9abb3a2cbfc.docx",
-      "filename": "VL3_WS3_answers_zh-Hant_ws3-vl19-c9abb3a2cbfc.docx",
+      "path": "materials/VL3_WS3_answers_zh-Hant_ws3-vl19-96fb05d92f08.docx",
+      "filename": "VL3_WS3_answers_zh-Hant_ws3-vl19-96fb05d92f08.docx",
       "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "sha256": "765a4f60057e06701f6d08b840b1ea58d91ed9f2f265a9699db2a0f850c6bfc6"
+      "sha256": "c53415314b2855d697e8a4314d8566ffb9110d909bd1f6eb9067c9c1139fa23e"
     },
     {
       "language": "zh-Hant",
       "title": "教師指引、配對及評分",
       "pages": 5,
       "code": "DPDF",
-      "path": "materials/VL3_WS3_D_zh-Hant_ws3-vl19-c9abb3a2cbfc.pdf",
-      "filename": "VL3_WS3_D_zh-Hant_ws3-vl19-c9abb3a2cbfc.pdf",
+      "path": "materials/VL3_WS3_D_zh-Hant_ws3-vl19-96fb05d92f08.pdf",
+      "filename": "VL3_WS3_D_zh-Hant_ws3-vl19-96fb05d92f08.pdf",
       "mime": "application/pdf",
-      "sha256": "9c9826d986c3c88c03663fbc73cb5bc5b124609dd1a704fb3d58713b3d91ba78",
-      "preview": "materials/VL3_WS3_D_zh-Hant_ws3-vl19-c9abb3a2cbfc.html"
+      "sha256": "95a0becfefba0d1c09b80e9e67103eeb66fa1e23228a3a865a9f81acd6b38b82",
+      "preview": "materials/VL3_WS3_D_zh-Hant_ws3-vl19-96fb05d92f08.html"
     },
     {
       "language": "en",
       "title": "Complete student worksheet",
       "pages": 4,
       "code": "studentPDF",
-      "path": "materials/VL3_WS3_student_en_ws3-vl19-c9abb3a2cbfc.pdf",
-      "filename": "VL3_WS3_student_en_ws3-vl19-c9abb3a2cbfc.pdf",
+      "path": "materials/VL3_WS3_student_en_ws3-vl19-96fb05d92f08.pdf",
+      "filename": "VL3_WS3_student_en_ws3-vl19-96fb05d92f08.pdf",
       "mime": "application/pdf",
-      "sha256": "4dfc812b50e8395278646a73bfc270c4d293942661e86d6dba712a4b07fc5f97",
-      "preview": "materials/VL3_WS3_student_en_ws3-vl19-c9abb3a2cbfc.html"
+      "sha256": "30fc632cf8eb7ec57475ded969281ee2c00cd28a252b9bcf813c99bf320fce6e",
+      "preview": "materials/VL3_WS3_student_en_ws3-vl19-96fb05d92f08.html"
     },
     {
       "language": "en",
       "title": "Complete student worksheet",
       "pages": 4,
       "code": "studentWord",
-      "path": "materials/VL3_WS3_student_en_ws3-vl19-c9abb3a2cbfc.docx",
-      "filename": "VL3_WS3_student_en_ws3-vl19-c9abb3a2cbfc.docx",
+      "path": "materials/VL3_WS3_student_en_ws3-vl19-96fb05d92f08.docx",
+      "filename": "VL3_WS3_student_en_ws3-vl19-96fb05d92f08.docx",
       "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "sha256": "000e185cfbc73c33a8ba282e2ff489072c81faa8d6b4dd6b667f941d84ded485"
+      "sha256": "5d9a5774011bee12e8cd34dcdb3252a55fbbd6ad6495977042e371ccfd198a02"
     },
     {
       "language": "en",
       "title": "Complete worksheet with reference answers",
       "pages": 4,
       "code": "answersPDF",
-      "path": "materials/VL3_WS3_answers_en_ws3-vl19-c9abb3a2cbfc.pdf",
-      "filename": "VL3_WS3_answers_en_ws3-vl19-c9abb3a2cbfc.pdf",
+      "path": "materials/VL3_WS3_answers_en_ws3-vl19-96fb05d92f08.pdf",
+      "filename": "VL3_WS3_answers_en_ws3-vl19-96fb05d92f08.pdf",
       "mime": "application/pdf",
-      "sha256": "a9a4718a32040f0efbf94f9187d7767457c620b4566a003808450e8b6450edc7",
-      "preview": "materials/VL3_WS3_answers_en_ws3-vl19-c9abb3a2cbfc.html"
+      "sha256": "8163e6a1efb6b4f08b2eab4877751916c66ea67588c6a7b1db215d27f61f447e",
+      "preview": "materials/VL3_WS3_answers_en_ws3-vl19-96fb05d92f08.html"
     },
     {
       "language": "en",
       "title": "Complete worksheet with reference answers",
       "pages": 4,
       "code": "answersWord",
-      "path": "materials/VL3_WS3_answers_en_ws3-vl19-c9abb3a2cbfc.docx",
-      "filename": "VL3_WS3_answers_en_ws3-vl19-c9abb3a2cbfc.docx",
+      "path": "materials/VL3_WS3_answers_en_ws3-vl19-96fb05d92f08.docx",
+      "filename": "VL3_WS3_answers_en_ws3-vl19-96fb05d92f08.docx",
       "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "sha256": "41fa9b919aa82d8e99ffb4413626f9ff7ba9c1ec1c9b2e5ccc2cb591a9148f15"
+      "sha256": "a3ddd5da068be0077f37a5532356d26371a62da5963f749b4f84d8e94c7fa0bb"
     },
     {
       "language": "en",
       "title": "Teacher guide, alignment and marking",
       "pages": 5,
       "code": "DPDF",
-      "path": "materials/VL3_WS3_D_en_ws3-vl19-c9abb3a2cbfc.pdf",
-      "filename": "VL3_WS3_D_en_ws3-vl19-c9abb3a2cbfc.pdf",
+      "path": "materials/VL3_WS3_D_en_ws3-vl19-96fb05d92f08.pdf",
+      "filename": "VL3_WS3_D_en_ws3-vl19-96fb05d92f08.pdf",
       "mime": "application/pdf",
-      "sha256": "59d20a2c7693095ddd6e91c20e11748a79f4360a5e4405d9179d6eb65f6dba13",
-      "preview": "materials/VL3_WS3_D_en_ws3-vl19-c9abb3a2cbfc.html"
+      "sha256": "f83c876cc2b6b9d5506b58665413d2b33d02bb095d6d528667ccb79c672e4b99",
+      "preview": "materials/VL3_WS3_D_en_ws3-vl19-96fb05d92f08.html"
     }
   ],
   "source_digest": "394a0b3b93967262fdd91db83e5ba48a06edf737033914d1d42b6939562d80e8"
