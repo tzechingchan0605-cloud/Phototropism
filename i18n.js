@@ -19,7 +19,6 @@ window.VL3Language = (() => {
     profileName: "輸入姓名",
     profileClass: "輸入班別及學號",
     profileEmail: "輸入電郵地址",
-    reflectionCode: "6 位數字",
     teacherPassword: "輸入教師密碼",
     controlPlan: "描述你的對照設計……",
     setupDescription: "描述 A、B、C 三組裝置及固定條件……",

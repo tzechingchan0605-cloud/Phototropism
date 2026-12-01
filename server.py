@@ -22,7 +22,7 @@ TEACHER = 'tzechingchan0605@gmail.com'
 MODULE = 'VL_BIO_PHOTOTROPISM'
 FIELDS = ['observation','hypothesisPart','hypothesisOutcome','reason','controlPlan','setupDescription','qTip','qCap','qBelow','qLimit','evidence','reflection']
 PUBLIC = {'/':'index.html','/index.html':'index.html','/styles.css':'styles.css','/app.js':'app.js','/excel.js':'excel.js','/i18n.js':'i18n.js','/i18n-strings.js':'i18n-strings.js','/inquiry.js':'inquiry.js','/tip-inquiry.js':'tip-inquiry.js','/cloud-config.js':'cloud-config.js','/cloud-bridge.js':'cloud-bridge.js','/cloud-sync.js':'cloud-sync.js'}
-PUBLIC.update({'/rubric.js':'rubric.js','/paper-content.js':'paper-content.js','/paper-ui.js':'paper-ui.js'})
+PUBLIC.update({'/rubric.js':'rubric.js','/paper-content.js':'paper-content.js','/paper-ui.js':'paper-ui.js','/reflection.js':'reflection.js','/grade-import.js':'grade-import.js'})
 SESSIONS = {}
 ATTEMPTS = {}
 LOCK = threading.Lock()

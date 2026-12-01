@@ -200,23 +200,37 @@ window.createCloudSync = function ({
   function leave() {
     flush().catch(() => {});
   } // Best effort only; durable backup remains.
+  function requestAsTeacher(action, fields = {}) {
+    if (!credential) throw Error("請先輸入獨立教師密碼");
+    return request({ action, teacherEmail: "tzechingchan0605@gmail.com", password: credential, ...fields });
+  }
+  async function startReflection(profile) {
+    let proofs = [];
+    try {
+      proofs = Object.entries(metadata())
+        .filter(([, info]) => info?.record?.submittedAt && typeof info.token === "string")
+        .map(([id, info]) => ({ id, token: info.token }));
+    } catch {
+      // A damaged backup stays intact. The student can still send a reflection.
+    }
+    if (!proofs.length) return { mode: "pending" };
+    await flush().catch(() => {});
+    return request({ action: "startReflection", profile, proofs });
+  }
   return {
     enabled,
     enqueue,
     flush,
     recover,
     list,
-    startReflection: (profile) => request({ action: "startReflection", profile }),
-    verifyReflection: (challenge, code) => request({ action: "verifyReflection", challenge, code }),
+    startReflection,
     submitReflection: (authorization, id, reflection) =>
       request({ action: "submitReflection", authorization, id, confirmed: true, reflection }),
-    importGrades(entries) {
-      if (!credential) throw Error("請先輸入獨立教師密碼");
-      return request({
-        action: "importGrades", teacherEmail: "tzechingchan0605@gmail.com",
-        password: credential, entries,
-      });
-    },
+    saveReflectionRequest: (id, profile, reflection) =>
+      request({ action: "saveReflectionRequest", id, profile, reflection }),
+    listReflectionRequests: () => requestAsTeacher("listReflectionRequests"),
+    applyReflectionRequest: (requestId, id) => requestAsTeacher("applyReflectionRequest", { requestId, id }),
+    importGrades: entries => requestAsTeacher("importGrades", { entries }),
     leave,
     clearCredential() {
       credential = "";

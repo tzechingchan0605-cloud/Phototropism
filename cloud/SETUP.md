@@ -49,12 +49,12 @@ The old “incorrect teacher password” response also covers an uninitialized p
 
 ## 補交反思及同步評分
 
-1. 由原 VL3 Apps Script 擁有人更新 [Code.gs](Code.gs)，執行 `setupCollector` 授權寄信，再為原 `/exec` 部署建立新版本。保留 `SPREADSHEET_ID`、教師密碼設定和原有 `VL3雲端紀錄` 工作表。部署後，匿名健康檢查應回覆版本 4。
+1. 由原 VL3 Apps Script 擁有人更新 [Code.gs](Code.gs)，再為原 `/exec` 部署建立新版本。保留 `SPREADSHEET_ID`、教師密碼設定和原有 `VL3雲端紀錄` 工作表。部署後，匿名健康檢查應回覆版本 5。
 2. 教師登入網站儀表板。在「匯入 Excel 評分（.xlsx）」上載已儲存、載有最新評分的原有 VL3 報表。系統按「教師評分」工作表的紀錄識別碼將分數和人工評分寫入私人 `VL3評分同步` 工作表。若確定空白行仍未評分，可勾選確認後同步。真正的 0 分仍為分數。缺漏或部分評分沿用待核對狀態，待教師補齊再同步。
-3. 學生驗證舊紀錄登記的電郵後，才可查看作答。若電郵填錯，可用相符的姓名及班別學號尋回唯一的登記電郵。登記電郵共用、無法接收驗證碼或仍未能確認紀錄時，請由教師核對。正式驗證可使用教師控制的測試郵箱和測試紀錄。
+3. 學生可只填姓名、班別及學號或電郵其中一項，直接開始補交。原瀏覽器有相符紀錄的提交憑證時，會開啟原作答。其他反思先存入私人 `VL3待核對反思` 工作表。教師可在儀表板按「查看待核對反思」，核對學生資料後選擇原提交。配對及評分確認後，才將反思寫入原紀錄。
 4. 補交更新 `VL3雲端紀錄` 同一 ID 的反思。再次下載 Excel 會讀取更新後的作答及已同步評分，在「學生探究答案」同一行顯示「已完成」。補交和重新匯出時請保留原先已批改的 Excel，直至核對分數已成功同步。
 
-For reflection supplements, authorize mail in the existing Apps Script project with `setupCollector` and deploy a new version to the same URL. The health endpoint reports version 4. Sign in to the teacher dashboard and import the latest saved VL3 workbook by original submission ID. Confirm blank rows only where they are known to be ungraded. The import stores grades on a separate private sheet. Supplemented reflections update the original submission in place, and a fresh Excel export shows the answers and reflection together as complete. Refer students to their teacher if the registered mailbox cannot verify ownership.
+For reflection supplements, update the existing Apps Script deployment to version 5 at the same URL. Sign in to the teacher dashboard and import the latest saved VL3 workbook by original submission ID. Confirm blank rows only where they are known to be ungraded. A student can enter any one matching detail to start. The original browser can use the stored submission credentials to open the record. Reflections that need matching are saved privately for the teacher to match in the dashboard. A fresh Excel export shows the answers and matched reflection together as complete.
 
 ## 正式部署驗證 / Live deployment verification
 

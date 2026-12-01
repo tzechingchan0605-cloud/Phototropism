@@ -1165,3 +1165,8 @@ button {
   #reflectionReview dd { margin: 0 0 0.5rem; }
   #reflectionLatestDate { grid-column: auto; }
 }
+
+#reflectionInbox { margin-block: 1rem; }
+#reflectionRequests article + article { margin-top: 0.75rem; }
+#reflectionRequests select { width: 100%; margin-bottom: 0.5rem; }
+.pending-reflection-text { white-space: pre-wrap; overflow-wrap: anywhere; }

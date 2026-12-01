@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#087b78" />
     <title>幼芽為甚麼向光生長？｜IBL-VL3</title>
-    <link rel="stylesheet" href="styles.css?reflection=1" />
+    <link rel="stylesheet" href="styles.css?reflection=2" />
     <script src="excel.js?reflection=1" defer></script>
-    <script src="i18n-strings.js?reflection=1" defer></script>
-    <script src="i18n.js?reflection=1" defer></script>
+    <script src="i18n-strings.js?reflection=2" defer></script>
+    <script src="i18n.js?reflection=2" defer></script>
     <script src="cloud-config.js" defer></script>
     <script src="cloud-bridge.js" defer></script>
-    <script src="cloud-sync.js?reflection=1" defer></script>
+    <script src="cloud-sync.js?reflection=2" defer></script>
     <script src="tip-inquiry.js" defer></script>
     <script src="inquiry.js?reflection=1" defer></script>
     <script src="rubric.js?version=19" defer></script>
-    <script src="app.js?reflection=1" defer></script>
-    <script src="reflection.js" defer></script>
+    <script src="app.js?reflection=2" defer></script>
+    <script src="reflection.js?reflection=2" defer></script>
     <script src="grade-import.js" defer></script>
     <script src="paper-content.js?paper=ws3-v19-reflection-button" defer></script>
     <script src="paper-ui.js?paper=ws3-v19-reflection-button" defer></script>
@@ -401,7 +401,8 @@
             type="email"
             required
             autocomplete="email" /></label
-        ><div id="profileActions" class="vl3-actions" hidden>
+        ><p>補交反思可只填姓名、班別及學號或電郵其中一項。</p>
+        <div id="profileActions" class="vl3-actions" hidden>
           <button id="startInvestigation" type="submit" class="primary">開始探究</button>
           <button id="startReflectionLookup" type="button" class="secondary">補交反思</button>
         </div>
@@ -415,11 +416,6 @@
         <h2 id="reflectionTitle">補交反思</h2>
         <button id="reflectionBack" type="button" class="secondary">返回核對個人資料</button>
       </div>
-      <form id="reflectionVerification" hidden>
-        <p>如資料可核對，驗證碼會寄到舊紀錄登記的電郵，10 分鐘內有效。收不到驗證碼或未能確認紀錄，請聯絡老師核對。</p>
-        <label>電郵驗證碼<input id="reflectionCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required /></label>
-        <button type="submit" class="primary">驗證並查看紀錄</button>
-      </form>
       <p id="reflectionLookupStatus" role="status"></p>
       <section id="reflectionReview" hidden>
         <p id="reflectionRecordOwner" data-student-text></p>
@@ -436,14 +432,15 @@
           <input id="confirmReflectionRecord" type="checkbox" />
           <span>這是本人的作答紀錄，我確認要為這次遞交補交反思</span>
         </label>
-        <form id="reflectionSupplement" hidden>
-          <div id="supplementReflectionContext"></div>
-          <label for="supplementReflectionText"></label>
-          <textarea id="supplementReflectionText" required maxlength="3500"></textarea>
-          <button type="submit" class="primary">提交反思</button>
-          <p id="supplementReflectionStatus" role="status"></p>
-        </form>
       </section>
+      <section id="reflectionPendingLearning" hidden></section>
+      <form id="reflectionSupplement" hidden>
+        <div id="supplementReflectionContext"></div>
+        <label for="supplementReflectionText"></label>
+        <textarea id="supplementReflectionText" required maxlength="3500"></textarea>
+        <button type="submit" class="primary">提交反思</button>
+        <p id="supplementReflectionStatus" role="status"></p>
+      </form>
     </dialog>
     <dialog id="teacherDialog" class="vl3-dialog">
       <div class="language-row">
@@ -511,6 +508,11 @@
         <button type="submit" class="secondary">同步評分</button>
         <p id="gradeImportStatus" role="status"></p>
       </form>
+      <section id="reflectionInbox" hidden>
+        <button id="reviewReflectionRequests" type="button" class="secondary">查看待核對反思</button>
+        <p id="reflectionInboxStatus" role="status"></p>
+        <div id="reflectionRequests"></div>
+      </section>
       <section id="paperMaterials" class="paper-materials" hidden aria-labelledby="paperMaterialsTitle">
         <h3 id="paperMaterialsTitle">下載工作紙三及教師教材</h3>
         <p class="muted">完整學生版、完整連參考答案版及 D 教師指引。首次答案保存後才派答案版；時間安排見 D。</p>

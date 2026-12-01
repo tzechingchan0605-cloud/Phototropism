@@ -18,6 +18,7 @@ const rows = [["headers"]],
       .update("test-teacher-password")
       .digest("hex"),
   };
+let failPairReceipt = false;
 function sheetFor(rows) { return {
   getLastRow: () => rows.length,
   getMaxRows: () => 10000,
@@ -32,8 +33,14 @@ function sheetFor(rows) { return {
         ),
       setNumberFormat() {},
       setValues(values) {
+        if (failPairReceipt && col === 2 && width === 1 && values[0][0].startsWith("record:")) {
+          failPairReceipt = false;
+          throw Error("測試：配對確認未儲存");
+        }
         values.forEach((value, i) => {
-          rows[start + i - 1] = value;
+          const row = rows[start + i - 1] || [];
+          value.forEach((cell, j) => { row[col + j - 1] = cell; });
+          rows[start + i - 1] = row;
         });
       },
     };
@@ -48,8 +55,7 @@ const book = {
     return sheet;
   },
 };
-const cache = new Map(), mail = [];
-let cacheClock = Date.now();
+const cache = new Map();
 const sandbox = {
   PropertiesService: {
     getScriptProperties: () => ({
@@ -59,14 +65,12 @@ const sandbox = {
   },
   SpreadsheetApp: { openById: () => book, flush() {} },
   CacheService: { getScriptCache: () => ({
-    get: key => cache.get(key)?.expires > cacheClock ? cache.get(key).value : null,
-    put: (key, value, ttl) => cache.set(key, { value, expires: cacheClock + ttl * 1000 }),
+    get: key => cache.get(key)?.expires > Date.now() ? cache.get(key).value : null,
+    put: (key, value, ttl) => cache.set(key, { value, expires: Date.now() + ttl * 1000 }),
     remove: key => cache.delete(key),
   }) },
-  MailApp: { sendEmail: (message) => mail.push(message) },
   Utilities: {
     getUuid: () => crypto.randomUUID(),
-    computeHmacSha256Signature: (value, key) => [...crypto.createHmac("sha256", key).update(value).digest()],
     DigestAlgorithm: { SHA_256: "sha256" },
     Charset: { UTF_8: "utf8" },
     computeDigest: (_, value) => [
@@ -529,7 +533,8 @@ if (process.env.VL3_COLLECTOR_ONLY === "1") {
     }
     async function reflectionTests() {
       const { testReflection } = require("./reflection.cjs");
-      await testReflection({ base, collectorPort, temp, auth, call, allCloud, rows, mail, advance: () => { cacheClock += 61000; } });
+      await testReflection({ base, collectorPort, temp, auth, call, allCloud, rows,
+        failNextPairReceipt: () => { failPairReceipt = true; } });
     }
     let browser;
     try {

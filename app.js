@@ -968,6 +968,7 @@ async function teacherDashboard(password) {
   $("#exportExcel").disabled = true;
   $("#importRecords").disabled = true;
   $("#gradeImportForm").hidden = true;
+  setReflectionInboxAccess(false);
   $("#teacherAuthHelp").hidden = true;
   $("#teacherStatus").textContent = "正在讀取 VL3 全部雲端分頁……";
   try {
@@ -985,6 +986,7 @@ async function teacherDashboard(password) {
     $("#exportExcel").disabled = false;
     $("#importRecords").disabled = false;
     $("#gradeImportForm").hidden = false;
+    setReflectionInboxAccess(true);
     $("#teacherStatus").textContent =
       `已完整讀取 ${remote.length} 份雲端紀錄；按 ID／版本合併本機備份後共 ${sharedRecords.length} 份。匯出前會重新讀取全部雲端分頁。`;
     $("#teacherRows").innerHTML =
@@ -1043,6 +1045,7 @@ $("#teacherLogout").onclick = () => {
   $("#exportExcel").disabled = true;
   $("#importRecords").disabled = true;
   $("#gradeImportForm").hidden = true;
+  setReflectionInboxAccess(false);
   $("#gradeImportForm").reset();
   $("#gradeImportStatus").textContent = "";
   $("#teacherStatus").textContent = "教師雲端讀取已登出。";
@@ -1144,6 +1147,7 @@ $("#newSession").onclick = () => {
   $("#teacherLogin").hidden = false;
   $("#teacherAuthHelp").hidden = true;
   $("#gradeImportForm").hidden = true;
+  setReflectionInboxAccess(false);
   $("#gradeImportForm").reset();
   $("#gradeImportStatus").textContent = "";
   showLogin();
@@ -1158,7 +1162,8 @@ function readProfile() {
 }
 function updateProfileActions() {
   const { name, classInfo, email } = readProfile();
-  $("#profileActions").hidden = !name || !classInfo || !email;
+  $("#profileActions").hidden = !name && !classInfo && !email;
+  $("#startInvestigation").hidden = !name || !classInfo || !email;
 }
 $("#profileForm").addEventListener("input", updateProfileActions);
 $("#profileForm").addEventListener("change", updateProfileActions);

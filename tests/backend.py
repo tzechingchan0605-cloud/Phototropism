@@ -40,7 +40,7 @@ class BackendTest(unittest.TestCase):
                 self.assertEqual(request('/.data/teacher-password')[0],404)
                 self.assertEqual(request('/api/teacher/login',{'email':'tzechingchan0605@gmail.com','password':'wrong'})[0],401)
                 # Exercise the allowlisted scripts with only a temporary database.
-                for asset in ['tip-inquiry.js','i18n.js','i18n-strings.js','paper-content.js','paper-ui.js']:
+                for asset in ['tip-inquiry.js','i18n.js','i18n-strings.js','paper-content.js','paper-ui.js','reflection.js','grade-import.js']:
                     with urllib.request.urlopen(f'http://127.0.0.1:{port}/{asset}') as response:
                         self.assertEqual(response.status,200)
                         self.assertEqual(response.headers.get_content_type(),'text/javascript')

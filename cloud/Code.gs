@@ -6,6 +6,7 @@ const MODULE = 'VL_BIO_PHOTOTROPISM';
 const TEACHER = 'tzechingchan0605@gmail.com';
 const SHEET = 'VL3雲端紀錄';
 const GRADE_SHEET = 'VL3評分同步';
+const REFLECTION_REQUESTS = 'VL3待核對反思';
 const CHUNK = 40000;
 const MAX_CHUNKS = 24;
 
@@ -64,7 +65,7 @@ function requireTeacherAuth_(data, properties) {
 function output(value) {return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
 function doGet(event) {
   if (event?.parameter?.view === 'bridge') return bridgePage_(event.parameter);
-  return output({ok: true, service: 'VL3集中紀錄', version: 4});
+  return output({ok: true, service: 'VL3集中紀錄', version: 5});
 }
 // The embedded page uses Google's own RPC transport instead of cross-origin fetch.
 function bridgePage_(parameters) {
@@ -100,24 +101,18 @@ function doPost(event) {
     action = data.action;
     const bookId = properties.getProperty('SPREADSHEET_ID');
     if (!bookId) throw Error('教師尚未完成收集端設定');
-    if (!['save', 'list', 'importGrades', 'startReflection', 'verifyReflection', 'submitReflection'].includes(data.action)) throw Error('不支援的操作');
-    if (['list', 'importGrades'].includes(data.action)) requireTeacherAuth_(data, properties);
+    const teacherActions = ['list', 'importGrades', 'listReflectionRequests', 'applyReflectionRequest'];
+    if (![...teacherActions, 'save', 'startReflection', 'submitReflection', 'saveReflectionRequest'].includes(action)) throw Error('不支援的操作');
+    if (teacherActions.includes(action)) requireTeacherAuth_(data, properties);
     const book = SpreadsheetApp.openById(bookId), sheet = book.getSheetByName(SHEET);
     if (!sheet) throw Error('找不到收集工作表');
     lock = LockService.getScriptLock(); lock.waitLock(20000);
     if (data.action === 'importGrades') return output(importGrades_(book, sheet, data.entries));
-    if (data.action === 'startReflection') {
-      const {challenge, mail} = startReflection_(sheet, data.profile, properties);
-      lock.releaseLock(); lock = null;
-      if (mail) {
-        try {MailApp.sendEmail(mail);} catch (error) {
-          CacheService.getScriptCache().remove('reflection:challenge:' + challenge);
-        }
-      }
-      return output({ok: true, challenge});
-    }
-    if (data.action === 'verifyReflection') return output(verifyReflection_(book, sheet, data));
+    if (data.action === 'startReflection') return output(startReflection_(book, sheet, data));
     if (data.action === 'submitReflection') return output(submitReflection_(book, sheet, data));
+    if (data.action === 'saveReflectionRequest') return output(saveReflectionRequest_(book, data));
+    if (data.action === 'listReflectionRequests') return output(listReflectionRequests_(book, sheet));
+    if (data.action === 'applyReflectionRequest') return output(applyReflectionRequest_(book, sheet, data));
     if (data.action === 'list') {
       const cursor = data.cursor ?? 0;
       if (!Number.isInteger(cursor) || cursor < 0) throw Error('分頁位置無效');
@@ -180,7 +175,7 @@ function doPost(event) {
     writeRecord_(sheet, index < 0 ? last + 1 : index + 2, tokenHash, r);
     return output({ok: true, id: r.id, savedAt: r.savedAt});
   } catch (e) {
-    if (['startReflection', 'verifyReflection', 'submitReflection'].includes(action) && !e.code) {
+    if (['startReflection', 'submitReflection', 'saveReflectionRequest'].includes(action) && !e.code) {
       return output({ok: false, code: 'REFLECTION_UNAVAILABLE'});
     }
     return output({ok: false, error: e.message || '收集端錯誤', ...(e.code ? {code: e.code} : {})});
@@ -300,67 +295,70 @@ function normalProfile_(profile) {
     email: typeof profile?.email === 'string' ? profile.email.trim().toLowerCase() : '',
   };
 }
-function registeredEmail_(submitted, input) {
-  const profile = normalProfile_(input);
-  if (!profile.name || !profile.classInfo || !profile.email || profile.name.length > 80 || profile.classInfo.length > 60 || profile.email.length > 254) return '';
-  const candidates = submitted.map(({record}) => normalProfile_(record.profile)).filter(old =>
-    old.name === profile.name || old.classGroup === profile.classGroup || old.email === profile.email
-  );
-  // The stored mailbox is the only student authenticator in VL3. A complete
-  // name + class/roll match can recover a mistyped email without exposing it.
-  const matched = new Set(candidates.filter(old => old.name === profile.name && old.classInfo === profile.classInfo).map(old => old.email));
-  const email = matched.size === 1 ? [...matched][0] : candidates.some(old => old.email === profile.email) ? profile.email : '';
-  return validMailbox_(email) && ownedRecords_(submitted, email).length ? email : '';
-}
-function validMailbox_(email) {
-  return email.length <= 254 && /^[^\s@<>,;:]+@[^\s@<>,;:]+$/.test(email) && email !== TEACHER;
-}
-function ownedRecords_(submitted, email) {
-  const owned = submitted.filter(({record}) => normalProfile_(record.profile).email === email);
-  const names = new Set(owned.map(({record}) => normalProfile_(record.profile).name));
-  // A shared mailbox with conflicting student names requires teacher review.
-  return names.size === 1 && !names.has('') ? owned : [];
-}
-function newReflectionToken_() {
-  return Utilities.getUuid() + Utilities.getUuid();
-}
-function validReflectionToken_(token) {
-  return typeof token === 'string' && /^[a-f0-9-]{72}$/i.test(token);
-}
-function startReflection_(sheet, profile, properties) {
-  const challenge = newReflectionToken_();
-  const cache = CacheService.getScriptCache(), globalKey = 'reflection:mail-window';
-  const total = Number(cache.get(globalKey) || 0);
-  if (total >= 45) return {challenge};
-  const email = registeredEmail_(submittedRecords_(sheet), profile);
-  if (!email) return {challenge};
-  const mailboxKey = 'reflection:mail:' + digest(email);
-  const sent = Number(cache.get(mailboxKey) || 0);
-  if (sent >= 4 || cache.get(mailboxKey + ':cooldown')) return {challenge};
-  let secret = properties.getProperty('REFLECTION_CODE_SECRET');
-  if (!secret) {
-    secret = newReflectionToken_();
-    properties.setProperty('REFLECTION_CODE_SECRET', secret);
+function reflectionProfile_(profile) {
+  const fields = {name: 40, classInfo: 30, email: 254};
+  const cleaned = {};
+  for (const [key, maximum] of Object.entries(fields)) {
+    const value = typeof profile?.[key] === 'string' ? profile[key].trim() : '';
+    if (value.length > maximum) return null;
+    cleaned[key] = value;
   }
-  const bytes = Utilities.computeHmacSha256Signature(challenge, secret);
-  const number = bytes.slice(0, 4).reduce((value, byte) => value * 256 + (byte & 255), 0);
-  const code = String(number % 1000000).padStart(6, '0');
-  cache.put(globalKey, String(total + 1), 60);
-  cache.put(mailboxKey, String(sent + 1), 3600);
-  cache.put(mailboxKey + ':cooldown', '1', 45);
-  cache.put('reflection:challenge:' + challenge, JSON.stringify({
-    email, codeHash: digest(secret + challenge + code), expires: Date.now() + 600000, attempts: 0,
-  }), 600);
-  const mail = {
-    to: email,
-    subject: 'VL3 補交反思驗證碼 / Reflection verification code',
-    body: '你的 VL3 驗證碼是 ' + code + '，10 分鐘內有效。若你沒有要求補交反思，可忽略此郵件。\n\nYour VL3 verification code is ' + code + '. It expires in 10 minutes. If you did not request it, you can ignore this email.',
-  };
-  return {challenge, mail};
+  return Object.values(cleaned).some(Boolean) ? cleaned : null;
 }
-function selectReflection_(book, owned) {
+function profileMatches_(input, old) {
+  const exact = ['name', 'classInfo', 'email'].filter(key => input[key] && input[key] === old[key]).length;
+  return exact || (input.classGroup && input.classGroup === old.classGroup ? 0.5 : 0);
+}
+function reflectionGroups_(submitted) {
+  const groups = new Map();
+  for (const entry of submitted) {
+    const profile = normalProfile_(entry.record.profile);
+    const key = profile.name && profile.email ? JSON.stringify([profile.name, profile.email]) : entry.record.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({...entry, profile});
+  }
+  return groups;
+}
+function matchReflectionGroup_(profile, group) {
+  return Math.max(...group.map(entry => profileMatches_(profile, entry.profile)));
+}
+function reflectionScope_(group) {
+  return digest(JSON.stringify(group.map(entry => entry.record.id).sort()));
+}
+function startReflection_(book, sheet, {profile, proofs}) {
+  const pending = {ok: true, mode: 'pending'};
+  const input = reflectionProfile_(profile);
+  if (!input || !Array.isArray(proofs) || !proofs.length || proofs.length > 5000) return pending;
+  const supplied = new Map(proofs.filter(proof => typeof proof?.id === 'string' &&
+    typeof proof.token === 'string' && proof.token.length >= 64 && proof.token.length <= 128)
+    .map(proof => [proof.id, proof.token]));
+  if (!supplied.size) return pending;
+  const normal = normalProfile_(input);
+  const eligible = [];
+  for (const group of reflectionGroups_(submittedRecords_(sheet)).values()) {
+    const proven = group.filter(entry => supplied.has(entry.record.id) &&
+      equalHash(digest(supplied.get(entry.record.id)), entry.tokenHash));
+    if (!proven.length) continue;
+    const matches = matchReflectionGroup_(normal, proven);
+    if (matches >= 1) eligible.push({group, proven, matches});
+  }
+  eligible.sort((a, b) => b.matches - a.matches);
+  const best = eligible[0];
+  if (!best || best.matches === eligible[1]?.matches || best.proven.length !== best.group.length) return pending;
+
+  // An individual write token only proves that particular submission.
+  const selection = selectReflection_(readGrades_(book), best.proven);
+  const {record, score, scoresReady, gradeState, latestId, latestSubmittedAt} = selection;
+  const authorization = Utilities.getUuid() + Utilities.getUuid();
+  CacheService.getScriptCache().put('reflection:session:' + authorization, JSON.stringify({
+    id: record.id, score, scoresReady, latestId, scope: reflectionScope_(best.group),
+  }), 1200);
+  delete record.grade;
+  return {ok: true, mode: 'original', authorization, record, score, scoresReady, gradeState,
+    latest: record.id === latestId, latestSubmittedAt};
+}
+function selectReflection_(grades, owned) {
   if (!owned.length) return null;
-  const grades = readGrades_(book);
   // Within one module, stable ID breaks a tie only when timestamps are identical.
   owned.sort((a, b) => Date.parse(b.record.submittedAt) - Date.parse(a.record.submittedAt) ||
     a.record.id.localeCompare(b.record.id));
@@ -376,54 +374,131 @@ function selectReflection_(book, owned) {
   return {...selected, score, scoresReady, gradeState: grades.get(selected.record.id)?.state || 'unknown',
     latestId: latest.id, latestSubmittedAt: latest.submittedAt};
 }
-function verifyReflection_(book, sheet, {challenge, code}) {
-  const denied = {ok: false, code: 'REFLECTION_VERIFY_FAILED'};
-  if (!validReflectionToken_(challenge) || typeof code !== 'string' || !/^\d{6}$/.test(code)) return denied;
-  const cache = CacheService.getScriptCache(), key = 'reflection:challenge:' + challenge;
-  const verification = JSON.parse(cache.get(key) || 'null');
-  if (!verification || Date.now() >= verification.expires || verification.attempts >= 5) return denied;
-  const secret = PropertiesService.getScriptProperties().getProperty('REFLECTION_CODE_SECRET');
-  if (!secret || !equalHash(digest(secret + challenge + code), verification.codeHash)) {
-    verification.attempts++;
-    if (verification.attempts === 5) cache.remove(key);
-    else cache.put(key, JSON.stringify(verification), Math.max(1, Math.ceil((verification.expires - Date.now()) / 1000)));
-    return denied;
-  }
-  const selection = selectReflection_(book, ownedRecords_(submittedRecords_(sheet), verification.email));
-  if (!selection) return denied;
-  const {record, score, scoresReady, gradeState, latestId, latestSubmittedAt} = selection;
-  const authorization = newReflectionToken_();
-  cache.put('reflection:session:' + authorization, JSON.stringify({
-    email: verification.email, id: record.id, score, scoresReady, latestId,
-  }), 1200);
-  cache.remove(key);
-  delete record.grade;
-  return {ok: true, authorization, record, score, scoresReady, gradeState, latest: record.id === latestId, latestSubmittedAt};
-}
 function submitReflection_(book, sheet, {authorization, id, confirmed, reflection}) {
-  const denied = {ok: false, code: 'REFLECTION_VERIFY_FAILED'};
-  if (!validReflectionToken_(authorization)) return denied;
+  const denied = {ok: false, code: 'REFLECTION_REVIEW_AGAIN'};
+  if (typeof authorization !== 'string' || !/^[a-f0-9-]{72}$/i.test(authorization)) return denied;
   const session = JSON.parse(CacheService.getScriptCache().get('reflection:session:' + authorization) || 'null');
   if (!session || session.id !== id || confirmed !== true) return denied;
-  if (typeof reflection !== 'string' || !reflection.trim() || reflection.length > 3500) {
+  if (!validReflectionText_(reflection)) {
     return {ok: false, code: 'REFLECTION_TEXT_INVALID'};
   }
-  const owned = ownedRecords_(submittedRecords_(sheet), session.email);
-  const target = owned.find(({record}) => record.id === id);
-  if (target && hasReflection_(target.record)) {
+  const group = Array.from(reflectionGroups_(submittedRecords_(sheet)).values())
+    .find(entries => entries.some(entry => entry.record.id === id));
+  if (!group) return denied;
+  const target = group.find(entry => entry.record.id === id);
+  if (hasReflection_(target.record)) {
     return {ok: true, id, reflectionSubmittedAt: target.record.reflectionSubmittedAt, reflection: target.record.form.reflection};
   }
-  const selection = selectReflection_(book, owned);
+  if (reflectionScope_(group) !== session.scope) return denied;
+  const selection = selectReflection_(readGrades_(book), group);
   if (!selection || selection.record.id !== id || selection.score !== session.score ||
       selection.latestId !== session.latestId || !selection.scoresReady || !session.scoresReady) {
     return {ok: false, code: 'REFLECTION_REVIEW_AGAIN'};
   }
-  const {record, rowNumber, tokenHash} = selection;
+  return completeReflection_(sheet, selection, reflection);
+}
+function validReflectionText_(text) {
+  return typeof text === 'string' && Boolean(text.trim()) && text.length <= 3500;
+}
+function completeReflection_(sheet, {record, rowNumber, tokenHash}, reflection, requestId) {
   const at = new Date().toISOString();
   record.form.reflection = reflection;
   record.reflectionSubmittedAt = at;
   record.savedAt = new Date(Math.max(Date.now(), (Date.parse(record.savedAt) || 0) + 1)).toISOString();
-  record.events.push({at, phase: 4, type: 'reflection_submitted', detail: {}});
+  record.events.push({at, phase: 4, type: 'reflection_submitted', detail: requestId ? {requestId} : {}});
   writeRecord_(sheet, rowNumber, tokenHash, record);
-  return {ok: true, id, reflectionSubmittedAt: at, reflection};
+  return {ok: true, id: record.id, reflectionSubmittedAt: at, reflection};
+}
+
+function reflectionRequests_(sheet) {
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues().map(([id, status, json], index) => {
+    if (typeof id !== 'string' || !id.startsWith('request:') || typeof json !== 'string' || !json.startsWith('request:')) {
+      throw Error('待核對反思工作表資料不完整。');
+    }
+    return {id: id.slice(8), status, ...JSON.parse(json.slice(8)), rowNumber: index + 2};
+  });
+}
+function saveReflectionRequest_(book, {id, profile, reflection}) {
+  const entered = reflectionProfile_(profile);
+  if (!entered || typeof id !== 'string' || !/^[a-f0-9-]{36}$/i.test(id) || !validReflectionText_(reflection)) {
+    return {ok: false, code: 'REFLECTION_TEXT_INVALID'};
+  }
+  let sheet = book.getSheetByName(REFLECTION_REQUESTS);
+  const existing = sheet && sheet.getLastRow() > 1
+    ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues() : [];
+  if (existing.some(([key]) => key === 'request:' + id)) return {ok: true, id};
+  if (!sheet) {
+    sheet = book.insertSheet(REFLECTION_REQUESTS);
+    sheet.getRange(1, 1, 1, 3).setValues([['補交識別碼', '已更新原提交', '補交資料']]);
+  }
+  const row = sheet.getLastRow() + 1;
+  if (sheet.getMaxRows() < row) sheet.insertRowsAfter(sheet.getMaxRows(), 100);
+  const data = {profile: entered, reflection, savedAt: new Date().toISOString()};
+  const range = sheet.getRange(row, 1, 1, 3);
+  range.setNumberFormat('@');
+  range.setValues([['request:' + id, '', 'request:' + JSON.stringify(data)]]);
+  SpreadsheetApp.flush();
+  return {ok: true, id};
+}
+function listReflectionRequests_(book, sheet) {
+  const pending = reflectionRequests_(book.getSheetByName(REFLECTION_REQUESTS))
+    .filter(entry => !entry.status.startsWith('record:'));
+  if (!pending.length) return {ok: true, requests: []};
+  const submitted = submittedRecords_(sheet);
+  const grades = readGrades_(book);
+  const groups = Array.from(reflectionGroups_(submitted).values(), group => ({group, selected: selectReflection_(grades, group)}));
+  const requests = pending.map(({id, profile, reflection, savedAt, status}) => {
+    const normal = normalProfile_(profile);
+    const candidates = groups.map(({group, selected}) => ({selected, matches: matchReflectionGroup_(normal, group)}))
+      .filter(candidate => candidate.matches)
+      .sort((a, b) => b.matches - a.matches)
+      .map(({selected: {record, scoresReady}}) => {
+        return {id: record.id, profile: record.profile, submittedAt: record.submittedAt,
+          completed: hasReflection_(record), scoresReady};
+      });
+    if (status.startsWith('link:')) {
+      const linked = submitted.find(({record}) => record.id === status.slice(5));
+      if (linked && appliedReflection_(linked.record, id)) {
+        const {record} = linked;
+        return {id, profile, reflection, savedAt, candidates: [{id: record.id, profile: record.profile,
+          submittedAt: record.submittedAt, completed: false, scoresReady: true}]};
+      }
+    }
+    return {id, profile, reflection, savedAt, candidates};
+  });
+  return {ok: true, requests};
+}
+function applyReflectionRequest_(book, sheet, {requestId, id}) {
+  const inbox = book.getSheetByName(REFLECTION_REQUESTS);
+  const entry = reflectionRequests_(inbox).find(request => request.id === requestId);
+  if (!entry) throw Error('找不到待核對反思。');
+  if (entry.status.startsWith('record:')) return {ok: true, id: entry.status.slice(7)};
+  const submitted = submittedRecords_(sheet);
+  const linked = entry.status.startsWith('link:') && submitted.find(({record}) => record.id === entry.status.slice(5));
+  if (linked && appliedReflection_(linked.record, requestId)) {
+    writeReflectionRequestStatus_(inbox, entry, 'record:' + linked.record.id);
+    return {ok: true, id: linked.record.id};
+  }
+  const group = Array.from(reflectionGroups_(submitted).values())
+    .find(entries => entries.some(candidate => candidate.record.id === id));
+  if (!group || !matchReflectionGroup_(normalProfile_(entry.profile), group)) throw Error('請重新核對原提交紀錄。');
+  const selection = selectReflection_(readGrades_(book), group);
+  if (!selection.scoresReady || selection.record.id !== id) throw Error('評分或原提交紀錄已更新。請重新讀取。');
+  if (hasReflection_(selection.record)) throw Error('這份原紀錄已完成。');
+  // Persist the intended target first so a retry can reconcile either write.
+  writeReflectionRequestStatus_(inbox, entry, 'link:' + id);
+  completeReflection_(sheet, selection, entry.reflection, requestId);
+  writeReflectionRequestStatus_(inbox, entry, 'record:' + id);
+  return {ok: true, id};
+}
+function appliedReflection_(record, requestId) {
+  return hasReflection_(record) && record.events.some(event =>
+    event.type === 'reflection_submitted' && event.at === record.reflectionSubmittedAt && event.detail?.requestId === requestId);
+}
+function writeReflectionRequestStatus_(inbox, entry, status) {
+  const range = inbox.getRange(entry.rowNumber, 2, 1, 1);
+  range.setNumberFormat('@');
+  range.setValues([[status]]);
+  SpreadsheetApp.flush();
 }
