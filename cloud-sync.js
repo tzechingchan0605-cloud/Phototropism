@@ -206,6 +206,17 @@ window.createCloudSync = function ({
     flush,
     recover,
     list,
+    startReflection: (profile) => request({ action: "startReflection", profile }),
+    verifyReflection: (challenge, code) => request({ action: "verifyReflection", challenge, code }),
+    submitReflection: (authorization, id, reflection) =>
+      request({ action: "submitReflection", authorization, id, confirmed: true, reflection }),
+    importGrades(entries) {
+      if (!credential) throw Error("請先輸入獨立教師密碼");
+      return request({
+        action: "importGrades", teacherEmail: "tzechingchan0605@gmail.com",
+        password: credential, entries,
+      });
+    },
     leave,
     clearCredential() {
       credential = "";

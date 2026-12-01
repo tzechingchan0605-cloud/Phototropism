@@ -18,8 +18,9 @@ const rows = [["headers"]],
       .update("test-teacher-password")
       .digest("hex"),
   };
-const sheet = {
+function sheetFor(rows) { return {
   getLastRow: () => rows.length,
+  getMaxRows: () => 10000,
   getRange(start, col, count, width) {
     return {
       getValues: () =>
@@ -37,13 +38,35 @@ const sheet = {
       },
     };
   },
+}; }
+const sheets = new Map([["VL3雲端紀錄", sheetFor(rows)]]);
+const book = {
+  getSheetByName: (name) => sheets.get(name),
+  insertSheet(name) {
+    const sheet = sheetFor([]);
+    sheets.set(name, sheet);
+    return sheet;
+  },
 };
+const cache = new Map(), mail = [];
+let cacheClock = Date.now();
 const sandbox = {
   PropertiesService: {
-    getScriptProperties: () => ({ getProperty: (k) => properties[k] }),
+    getScriptProperties: () => ({
+      getProperty: (k) => properties[k],
+      setProperty: (key, value) => { properties[key] = value; },
+    }),
   },
-  SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheet }) },
+  SpreadsheetApp: { openById: () => book, flush() {} },
+  CacheService: { getScriptCache: () => ({
+    get: key => cache.get(key)?.expires > cacheClock ? cache.get(key).value : null,
+    put: (key, value, ttl) => cache.set(key, { value, expires: cacheClock + ttl * 1000 }),
+    remove: key => cache.delete(key),
+  }) },
+  MailApp: { sendEmail: (message) => mail.push(message) },
   Utilities: {
+    getUuid: () => crypto.randomUUID(),
+    computeHmacSha256Signature: (value, key) => [...crypto.createHmac("sha256", key).update(value).digest()],
     DigestAlgorithm: { SHA_256: "sha256" },
     Charset: { UTF_8: "utf8" },
     computeDigest: (_, value) => [
@@ -504,10 +527,18 @@ if (process.env.VL3_COLLECTOR_ONLY === "1") {
         ),
       );
     }
+    async function reflectionTests() {
+      const { testReflection } = require("./reflection.cjs");
+      await testReflection({ base, collectorPort, temp, auth, call, allCloud, rows, mail, advance: () => { cacheClock += 61000; } });
+    }
     let browser;
     try {
       if (process.env.VL3_LANGUAGE_ONLY === "1") {
         await languageTests();
+        return;
+      }
+      if (process.env.VL3_REFLECTION_ONLY === "1") {
+        await reflectionTests();
         return;
       }
       // Existing full lab workflow now runs through the actual nested Apps Script bridge.
@@ -738,6 +769,7 @@ if (process.env.VL3_COLLECTOR_ONLY === "1") {
       await browser.close();
       browser = null;
       await languageTests();
+      await reflectionTests();
     } finally {
       if (browser) await browser.close();
       await new Promise((r) => server.close(r));

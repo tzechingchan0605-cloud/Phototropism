@@ -50,8 +50,8 @@ const excelCell = (value, group = "identity", mark = null) => ({
   group,
   mark,
 });
-const excelFormula = (formula, group = "score") => ({
-  value: "",
+const excelFormula = (formula, group = "score", value = "") => ({
+  value,
   formula,
   group,
 });
@@ -115,7 +115,7 @@ function sheetXML(sheet) {
                       : 0;
             const attrs = `r="${colName(c)}${r + 1}" s="${excelStyle(cell.group, variant)}"`;
             if (cell.formula)
-              return `<c ${attrs}><f>${xml(cell.formula)}</f></c>`;
+              return `<c ${attrs}><f>${xml(cell.formula)}</f>${Number.isFinite(value) ? `<v>${value}</v>` : ""}</c>`;
             if (typeof value === "number" && Number.isFinite(value))
               return `<c ${attrs}><v>${value}</v></c>`;
             return `<c ${attrs} t="inlineStr"><is><t xml:space="preserve">${xml(excelDisplayText(value))}</t></is></c>`;

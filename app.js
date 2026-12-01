@@ -846,13 +846,14 @@ function safeImage(s) {
     ? s
     : "";
 }
-function report(r) {
-  if (newExperiment(r)) return newReport(r);
+function report(r, review = false) {
+  if (newExperiment(r)) return newReport(r, review);
   const f = r.form,
     original = r.initialDesign?.form;
   const answer = (title, value) =>
     `<div class="report-block"><strong>${esc(title)}</strong><p style="white-space:pre-wrap"${["初步觀察", "原始理由", "目前理由", "對照組設計", "裝置文字設計", "我的數據解釋", "學習反思"].includes(title) && value ? " data-student-text" : ""}>${esc(value || "未回答")}</p></div>`;
-  return `<h1>VL3 · 胚芽鞘的向光性</h1><p data-student-text>${esc(r.profile.name)}｜${esc(r.profile.classInfo)}｜${esc(r.profile.email)}</p><p>紀錄 ${esc(r.id)} · ${statusOf(r)}</p><h2>01 了解情境</h2>${answer("初步觀察", f.observation)}<h2>02 設計探究</h2>${answer("第一次實驗前固定保存的原始假說", original ? r.initialDesign.hypothesisText || hypothesis(original, r.experimentVersion) : "尚未開始實驗")}${answer("原始理由", original?.reason)}${answer("目前假說", hypothesis(f, r.experimentVersion))}${answer("目前理由", f.reason)}${variableReportHTML(r)}${answer("實驗前提", r.assumptions.map((id) => assumptionsFor(r).find((a) => a[0] === id)?.[1]).join("；"))}${answer("對照組設計", f.controlPlan)}${answer("裝置文字設計", r.setup.description)}${safeImage(r.setup.image) ? `<img src="${r.setup.image}" alt="學生裝置設計">` : ""}<h2>03 觀察紀錄</h2>${tableHTML(r.observations, groupDefinitions(r), r)}<h2>04 分析與反思</h2>${answer("感光部位", f.qTip === "tip" ? "頂端" : f.qTip === "below" ? "頂端以下位置" : "")}${answer("組別比較", comparisonText(r))}${answer("頂端以下位置遮光的反應", OUTCOMES[f.qBelow])}${answer("證據限制", limitationText(r))}${answer("我的數據解釋", f.evidence)}${answer("學習反思", f.reflection)}<p>實驗模型：四組相同單側光照；動畫是典型反應示意，並非真實量度。紀錄可同步至共用資料庫。</p>`;
+  const header = `<h1>VL3 · 胚芽鞘的向光性</h1><p data-student-text>${esc(r.profile.name)}｜${esc(r.profile.classInfo)}｜${esc(r.profile.email)}</p><p>紀錄 ${esc(r.id)} · ${statusOf(r)}</p>`;
+  return `${review ? "" : header}<h2>01 了解情境</h2>${answer("初步觀察", f.observation)}<h2>02 設計探究</h2>${answer("第一次實驗前固定保存的原始假說", original ? r.initialDesign.hypothesisText || hypothesis(original, r.experimentVersion) : "尚未開始實驗")}${answer("原始理由", original?.reason)}${answer("目前假說", hypothesis(f, r.experimentVersion))}${answer("目前理由", f.reason)}${variableReportHTML(r)}${answer("實驗前提", r.assumptions.map((id) => assumptionsFor(r).find((a) => a[0] === id)?.[1]).join("；"))}${answer("對照組設計", f.controlPlan)}${answer("裝置文字設計", r.setup.description)}${safeImage(r.setup.image) ? `<img src="${r.setup.image}" alt="學生裝置設計">` : ""}<h2>03 觀察紀錄</h2>${tableHTML(r.observations, groupDefinitions(r), r)}<h2>04 分析與反思</h2>${answer("感光部位", f.qTip === "tip" ? "頂端" : f.qTip === "below" ? "頂端以下位置" : "")}${answer("組別比較", comparisonText(r))}${answer("頂端以下位置遮光的反應", OUTCOMES[f.qBelow])}${answer("證據限制", limitationText(r))}${answer("我的數據解釋", f.evidence)}${review ? `<section class="report-card"><h2>學習重點</h2>${learningPointsHTML()}${mechanismSVG()}</section>` : ""}${!review || complete(r) ? answer("學習反思", f.reflection) : ""}<p>實驗模型：四組相同單側光照；動畫是典型反應示意，並非真實量度。紀錄可同步至共用資料庫。</p>`;
 }
 function pdfFileName(r) {
   const part = value => String(value).trim()
@@ -903,6 +904,7 @@ backupButton.onclick = () => {
   );
 };
 function mergeRecords(local, remote) {
+  const authoritative = new Map(remote.map(r => [r.id, r]));
   const result = new Map();
   for (const r of [...remote, ...local]) {
     if (
@@ -913,8 +915,13 @@ function mergeRecords(local, remote) {
     )
       continue;
     const old = result.get(r.id);
-    if (!old || Date.parse(r.savedAt) > Date.parse(old.savedAt))
-      result.set(r.id, r);
+    const cloud = authoritative.get(r.id);
+    if (cloud && complete(cloud)) {
+      result.set(r.id, cloud);
+    } else if (!old || Date.parse(r.savedAt) > Date.parse(old.savedAt)) {
+      const {grade, ...record} = r;
+      result.set(r.id, cloud?.grade ? {...record, grade: cloud.grade} : record);
+    }
   }
   return [...result.values()].sort((a, b) =>
     String(a.createdAt).localeCompare(String(b.createdAt)),
@@ -960,6 +967,7 @@ async function teacherDashboard(password) {
   const generation = ++dashboardGeneration;
   $("#exportExcel").disabled = true;
   $("#importRecords").disabled = true;
+  $("#gradeImportForm").hidden = true;
   $("#teacherAuthHelp").hidden = true;
   $("#teacherStatus").textContent = "正在讀取 VL3 全部雲端分頁……";
   try {
@@ -976,6 +984,7 @@ async function teacherDashboard(password) {
     window.PaperMaterials?.setAccess(true);
     $("#exportExcel").disabled = false;
     $("#importRecords").disabled = false;
+    $("#gradeImportForm").hidden = false;
     $("#teacherStatus").textContent =
       `已完整讀取 ${remote.length} 份雲端紀錄；按 ID／版本合併本機備份後共 ${sharedRecords.length} 份。匯出前會重新讀取全部雲端分頁。`;
     $("#teacherRows").innerHTML =
@@ -1033,6 +1042,9 @@ $("#teacherLogout").onclick = () => {
   $("#teacherLogin").hidden = false;
   $("#exportExcel").disabled = true;
   $("#importRecords").disabled = true;
+  $("#gradeImportForm").hidden = true;
+  $("#gradeImportForm").reset();
+  $("#gradeImportStatus").textContent = "";
   $("#teacherStatus").textContent = "教師雲端讀取已登出。";
   $("#teacherAuthHelp").hidden = true;
 };
@@ -1119,6 +1131,7 @@ function showLogin() {
   save();
   reset(null);
   $("#profileForm").reset();
+  $("#profileActions").hidden = true;
   $("main").inert = true;
   $("#profileDialog").showModal();
 }
@@ -1130,16 +1143,28 @@ $("#newSession").onclick = () => {
   $("#teacherPassword").value = "";
   $("#teacherLogin").hidden = false;
   $("#teacherAuthHelp").hidden = true;
+  $("#gradeImportForm").hidden = true;
+  $("#gradeImportForm").reset();
+  $("#gradeImportStatus").textContent = "";
   showLogin();
 };
 $("#profileDialog").addEventListener("cancel", (e) => e.preventDefault());
-$("#profileForm").onsubmit = (e) => {
-  e.preventDefault();
-  const p = {
+function readProfile() {
+  return {
     name: $("#profileName").value.trim(),
     classInfo: $("#profileClass").value.trim(),
     email: $("#profileEmail").value.trim().toLowerCase(),
   };
+}
+function updateProfileActions() {
+  const { name, classInfo, email } = readProfile();
+  $("#profileActions").hidden = !name || !classInfo || !email;
+}
+$("#profileForm").addEventListener("input", updateProfileActions);
+$("#profileForm").addEventListener("change", updateProfileActions);
+$("#profileForm").onsubmit = (e) => {
+  e.preventDefault();
+  const p = readProfile();
   if (!p.name || !p.classInfo || !p.email) return;
   reset(p);
   $("#profileDialog").close();
@@ -1242,8 +1267,7 @@ function colourRule(cell, ref, max) {
     ],
   };
 }
-function scoringWorkbook(all) {
-  const cols = [
+const SCORING_COLUMNS = [
     ["id", "紀錄識別碼", "identity"],
     ["name", "姓名", "identity"],
     ["class", "班別", "identity"],
@@ -1279,7 +1303,16 @@ function scoringWorkbook(all) {
     ["integrated", "綜合解釋・教師（新版0–5／舊版不適用）", "knowledge", 5],
     ["rubricVersion", "題目／評分版本", "reference"],
     ["activityMax", "活動滿分", "reference"],
-  ];
+];
+function manualScoringMaximums(r) {
+  const current = r.experimentVersion >= 19;
+  return Object.fromEntries(SCORING_COLUMNS.filter(([id, , , max]) => max && (
+    current ? ["initial", "hypothesis", "control", "setup", "submission", "integrated"].includes(id)
+      : id !== "integrated" && (newExperiment(r) || id !== "tip")
+  )).map(([id, , , max]) => [id, current && id === "submission" ? 4 : max]));
+}
+function scoringWorkbook(all) {
+  const cols = SCORING_COLUMNS;
   const col = Object.fromEntries(cols.map((c, i) => [c[0], colName(i)]));
   const rows = [cols.map((c) => excelCell(c[1], c[2]))],
     validations = [],
@@ -1288,8 +1321,9 @@ function scoringWorkbook(all) {
     const n = i + 2,
       ref = (id) => col[id] + n;
     const current = r.experimentVersion >= 19;
-    const applicable = c => c[3] && (current ? ["initial","hypothesis","control","setup","submission","integrated"].includes(c[0]) : c[0] !== "integrated" && (newExperiment(r) || c[0] !== "tip"));
-    const maximum = c => current && c[0] === "submission" ? 4 : c[3];
+    const manualMaxima = manualScoringMaximums(r);
+    const applicable = c => Object.hasOwn(manualMaxima, c[0]);
+    const maximum = c => manualMaxima[c[0]] ?? c[3];
     const valid = (id,max,integer=true) => `IFERROR(AND(ISNUMBER(${ref(id)}),${ref(id)}>=0,${ref(id)}<=${max}${integer?`,MOD(${ref(id)},1)=0`:''}),FALSE)`;
     const sum = (ids, required = ids) => {
       const needed=[...new Set([...required,...ids.filter(id=>applicable(cols.find(c=>c[0]===id)))])];
@@ -1352,6 +1386,15 @@ function scoringWorkbook(all) {
       overall: `IF(AND(COUNT(${ref("sps")},${ref("knowledge")})=2,${ref("status")}="已完成"),ROUND(SUM(${ref("sps")},${ref("knowledge")}),2),"待評／未完成")`,
       marking: `IF(AND(${cols.filter(applicable).map(c=>valid(c[0],maximum(c))).join(',')},${ref("status")}="已完成"),"評分完成","待教師評分／學生未完成")`,
     };
+    if (r.grade?.state === "graded" && Number.isFinite(r.grade.score)) {
+      const originalMarks = Object.keys(manualMaxima).map(id => {
+        const value = r.grade.manual[id];
+        return value === undefined ? `${ref(id)}=""` : `AND(ISNUMBER(${ref(id)}),${ref(id)}=${value})`;
+      });
+      const unchanged = `AND(${originalMarks.join(",")})`;
+      formula.overall = `IF(${unchanged},${r.grade.score},${formula.overall})`;
+      formula.marking = `IF(${unchanged},"評分完成",${formula.marking})`;
+    }
     rows.push(
       cols.map((c) => {
         if (applicable(c)) {
@@ -1360,8 +1403,8 @@ function scoringWorkbook(all) {
         }
         if (c[3] && !applicable(c) && !(c[0] === "tip" && !newExperiment(r))) return excelCell("不適用",c[2]);
         return formula[c[0]]
-          ? excelFormula(formula[c[0]], c[2])
-          : excelCell(raw[c[0]] ?? "", c[2]);
+          ? excelFormula(formula[c[0]], c[2], c[0] === "overall" && r.grade?.state === "graded" ? r.grade.score : undefined)
+          : excelCell(r.grade?.manual?.[c[0]] ?? raw[c[0]] ?? "", c[2]);
       }),
     );
     [

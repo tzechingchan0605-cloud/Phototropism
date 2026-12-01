@@ -44,8 +44,17 @@ The old “incorrect teacher password” response also covers an uninitialized p
 - 同一網站來源的舊本機紀錄可自動補傳。其他來源需在原網站下載 JSON 後由教師匯入。既有雲端紀錄的寫入權限不能由另一部裝置的 JSON 備份取代；未具權限的更新會拒絕，原資料保留。
 - 若以前使用 Python／SQLite 收集端，保留 `.data`，在原主機執行 `python3 server.py --export-records > /tmp/vl3-legacy-backup.json`，將備份由教師匯入，再核對雲端內容。不要把學生備份加入 Git。
 - 圖片、答案、反思、事件及用時隨完整紀錄保存。圖片使用 data URL，JSON 分段存入 Sheet。單筆 JSON 上限約 960,000 個 UTF-16 字元；超大圖片會拒絕上傳並保留本機備份，可縮小相片重試。Google 配額或暫停服務也可能延遲同步。
-- 教師列表逐頁讀完雲端資料；Excel 匯出前重新讀取。任何分頁失敗都停止匯出，不把本機子集當作全班。下載的 Excel 是快照；新增紀錄後須重新下載，原 Excel 的人工分數不會自動回寫到雲端。
-- Each attempt keeps its own ID and write token. Retries are idempotent; stale writes cannot replace newer answers. Original design, first observations and submitted snapshots are preserved. Existing local keys and SQLite files are retained. Migration across website origins requires JSON export/import; an imported copy cannot replace the write token of an existing cloud record. Full records include images, answers, reflections, events and timing. Oversized records and service errors retain local backups for retry. Teacher export reads every cloud page again and stops on any failure. Downloaded Excel files are snapshots; manual scores remain in those files.
+- 教師列表逐頁讀完雲端資料；Excel 匯出前重新讀取。任何分頁失敗都停止匯出。已下載的 Excel 是快照；人工評分可按下列步驟同步。
+- Each attempt keeps its own ID and write token. Retries are idempotent and stale writes preserve submitted answers. Existing local keys and SQLite files are retained. Migration across website origins requires JSON export/import. Full records include images, answers, reflections, events and timing. Oversized records and service errors retain local backups for retry. Teacher export reads every cloud page again and stops on any failure. Downloaded Excel files are snapshots. Follow the steps below to sync manual scores.
+
+## 補交反思及同步評分
+
+1. 由原 VL3 Apps Script 擁有人更新 [Code.gs](Code.gs)，執行 `setupCollector` 授權寄信，再為原 `/exec` 部署建立新版本。保留 `SPREADSHEET_ID`、教師密碼設定和原有 `VL3雲端紀錄` 工作表。部署後，匿名健康檢查應回覆版本 4。
+2. 教師登入網站儀表板。在「匯入 Excel 評分（.xlsx）」上載已儲存、載有最新評分的原有 VL3 報表。系統按「教師評分」工作表的紀錄識別碼將分數和人工評分寫入私人 `VL3評分同步` 工作表。若確定空白行仍未評分，可勾選確認後同步。真正的 0 分仍為分數。缺漏或部分評分沿用待核對狀態，待教師補齊再同步。
+3. 學生驗證舊紀錄登記的電郵後，才可查看作答。若電郵填錯，可用相符的姓名及班別學號尋回唯一的登記電郵。登記電郵共用、無法接收驗證碼或仍未能確認紀錄時，請由教師核對。正式驗證可使用教師控制的測試郵箱和測試紀錄。
+4. 補交更新 `VL3雲端紀錄` 同一 ID 的反思。再次下載 Excel 會讀取更新後的作答及已同步評分，在「學生探究答案」同一行顯示「已完成」。補交和重新匯出時請保留原先已批改的 Excel，直至核對分數已成功同步。
+
+For reflection supplements, authorize mail in the existing Apps Script project with `setupCollector` and deploy a new version to the same URL. The health endpoint reports version 4. Sign in to the teacher dashboard and import the latest saved VL3 workbook by original submission ID. Confirm blank rows only where they are known to be ungraded. The import stores grades on a separate private sheet. Supplemented reflections update the original submission in place, and a fresh Excel export shows the answers and reflection together as complete. Refer students to their teacher if the registered mailbox cannot verify ownership.
 
 ## 正式部署驗證 / Live deployment verification
 

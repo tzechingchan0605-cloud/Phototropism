@@ -19,6 +19,7 @@ window.VL3Language = (() => {
     profileName: "輸入姓名",
     profileClass: "輸入班別及學號",
     profileEmail: "輸入電郵地址",
+    reflectionCode: "6 位數字",
     teacherPassword: "輸入教師密碼",
     controlPlan: "描述你的對照設計……",
     setupDescription: "描述 A、B、C 三組裝置及固定條件……",
@@ -32,6 +33,7 @@ window.VL3Language = (() => {
     extEvidence: "引用比較，解釋你的推論……",
     extControl: "描述你的額外對照……",
     reflection: "解釋圖中胚芽鞘向右彎曲的原因……",
+    supplementReflectionText: "解釋圖中胚芽鞘向右彎曲的原因……",
   };
   const terms =
     /\b(coleoptiles?|phototropism|auxins?|agar|elongation|elongations|elongate|elongates|elongated|elongating|opaque)\b/gi;
@@ -50,6 +52,10 @@ window.VL3Language = (() => {
     const source = normalise(value);
     if (Object.hasOwn(dictionary, source)) return dictionary[source];
     let match;
+    if ((match = /^已同步 (\d+) 行；(\d+) 行評分未齊；(\d+) 行未同步。$/.exec(source)))
+      return `Synced ${match[1]} rows. ${match[2]} have incomplete grades. ${match[3]} were skipped.`;
+    if ((match = /^請核對 Excel 評分或紀錄識別碼，第 (\d+) 行。$/.exec(source)))
+      return `Check the grade or submission ID on Excel row ${match[1]}.`;
     if ((match = /^(\d+) 分 (\d+) 秒$/.exec(source)))
       return `${match[1]} min ${match[2]} sec`;
     if ((match = /^等待同步：(\d+) 份紀錄；本機備份已保留。$/.exec(source)))

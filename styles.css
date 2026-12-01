@@ -1130,3 +1130,38 @@ button {
 #teacherReportContent img {
   max-width: 100%;
 }
+
+#reflectionReview dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 1.25rem 0;
+}
+#reflectionReview dt { font-weight: 700; }
+#reflectionReview dd { margin: 0; }
+#reflectionLatestDate { grid-column: 2; }
+#reflectionOriginalAnswers img,
+#reflectionOriginalAnswers svg { max-width: 100%; }
+#reflectionCompletion { font-weight: 700; color: var(--teal-dark); }
+.reflection-confirmation {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+.vl3-dialog .reflection-confirmation input {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+#gradeImportForm {
+  margin-block: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+@media (max-width: 540px) {
+  #reflectionReview dl { grid-template-columns: 1fr; }
+  #reflectionReview dd { margin: 0 0 0.5rem; }
+  #reflectionLatestDate { grid-column: auto; }
+}

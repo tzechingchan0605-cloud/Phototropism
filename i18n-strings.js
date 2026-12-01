@@ -2,6 +2,48 @@
 // Only system text belongs here. Student text is never a translation key.
 window.VL3_ENGLISH = Object.fromEntries(
   String.raw`
+開始探究	Start inquiry
+補交反思	Submit a reflection later
+返回核對個人資料	Go back to check your details
+如資料可核對，驗證碼會寄到舊紀錄登記的電郵，10 分鐘內有效。收不到驗證碼或未能確認紀錄，請聯絡老師核對。	If your details can be matched, a code will be sent to the email on your earlier submission. It is valid for 10 minutes. Contact your teacher if you cannot receive the code or verify the submission.
+電郵驗證碼	Email verification code
+6 位數字	6 digits
+驗證並查看紀錄	Verify and view submission
+原始遞交日期及時間（香港時間）	Original submission date and time (Hong Kong time)
+最近一次遞交	Latest submission
+評分	Grade
+未評分	Ungraded
+評分待確認	Grade pending confirmation
+這份紀錄是最近一次遞交。	This is your latest submission.
+這份紀錄早於最近一次遞交。	This submission is earlier than your latest one.
+評分資料未齊。現時顯示暫選紀錄，請老師同步評分後再核對及補交。	Some grades need confirmation. This selection is provisional. Ask your teacher to sync the grades before you review and submit your reflection.
+已按最高分選出紀錄。	This submission was selected for its highest score.
+所有紀錄已確認未評分，已選出最近一次遞交。	All submissions are confirmed ungraded. Your latest submission was selected.
+這是本人的作答紀錄，我確認要為這次遞交補交反思	I confirm this submission is mine and I want to add my reflection to it.
+提交反思	Submit reflection
+正在核對資料……	Checking your details…
+正在核對驗證碼……	Checking the verification code…
+未能確認紀錄。請返回核對個人資料，或聯絡老師。	Your submission could not be verified. Go back to check your details or contact your teacher.
+正在提交反思……	Submitting your reflection…
+紀錄或驗證已更新。請返回核對並重新驗證。	The submission or verification has changed. Go back to check your details and verify again.
+暫未確認儲存。反思仍在輸入欄，可以重試。	Saving has not been confirmed. Your reflection is still in the text box. You can try again.
+匯入 Excel 評分（.xlsx）	Import Excel grades (.xlsx)
+請上載載有最新評分、已在 Excel 儲存的 VL3 報表。系統會按「教師評分」工作表的紀錄識別碼同步分數。	Upload the VL3 workbook saved in Excel with the latest grades. Scores are synced by submission ID from the teacher grading worksheet.
+我確認這份報表中，沒有總分且人工評分全空白的紀錄仍未評分。	I confirm that rows with no total and all manual marks blank are still ungraded.
+同步評分	Sync grades
+正在讀取 Excel 評分……	Reading Excel grades…
+沒有可同步的已遞交紀錄。	There are no submitted records to sync.
+評分未確認同步	Grade sync could not be confirmed
+分	points
+Excel 檔案過大。	The Excel file is too large.
+無法讀取 Excel 檔案。	The Excel file could not be read.
+找不到「教師評分」工作表。	The teacher grading worksheet was not found.
+Excel 欠缺紀錄識別碼或整體分數欄。	The Excel file is missing the submission ID or total score column.
+Excel 工作表無法讀取。	The Excel worksheet could not be read.
+Excel 工作表資料不完整。	The Excel worksheet is incomplete.
+Excel 工作表大小有誤。	The Excel worksheet size is invalid.
+Excel 工作表格式有誤。	The Excel worksheet format is invalid.
+找不到 Excel 內的工作表。	A worksheet could not be found in the Excel file.
 下載紙本對照組工作紙 PDF	Download paper control-group worksheets (PDF)
 A 從開始即可自學概念及示例；B 是練習與獨立應用；完成 B 後才派 C 核對修正。兩組均為 15–20 分鐘。D 及完整套裝只供教師。	A is available from the start for self-study concepts and examples; B provides practice and independent application; give C for checking and correction only after B. Both groups have 15–20 minutes. D and the full pack are for teachers only.
 工作紙語言	Worksheet language

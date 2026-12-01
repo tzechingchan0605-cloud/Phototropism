@@ -5,17 +5,19 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#087b78" />
     <title>幼芽為甚麼向光生長？｜IBL-VL3</title>
-    <link rel="stylesheet" href="styles.css?version=19-teacher-table" />
-    <script src="excel.js" defer></script>
-    <script src="i18n-strings.js?version=19-teacher-table" defer></script>
-    <script src="i18n.js?version=19-teacher-table" defer></script>
+    <link rel="stylesheet" href="styles.css?reflection=1" />
+    <script src="excel.js?reflection=1" defer></script>
+    <script src="i18n-strings.js?reflection=1" defer></script>
+    <script src="i18n.js?reflection=1" defer></script>
     <script src="cloud-config.js" defer></script>
     <script src="cloud-bridge.js" defer></script>
-    <script src="cloud-sync.js" defer></script>
+    <script src="cloud-sync.js?reflection=1" defer></script>
     <script src="tip-inquiry.js" defer></script>
-    <script src="inquiry.js?version=19-teacher-table" defer></script>
+    <script src="inquiry.js?reflection=1" defer></script>
     <script src="rubric.js?version=19" defer></script>
-    <script src="app.js?version=19-teacher-table" defer></script>
+    <script src="app.js?reflection=1" defer></script>
+    <script src="reflection.js" defer></script>
+    <script src="grade-import.js" defer></script>
     <script src="paper-content.js?paper=ws3-v19-reflection-button" defer></script>
     <script src="paper-ui.js?paper=ws3-v19-reflection-button" defer></script>
   </head>
@@ -399,8 +401,49 @@
             type="email"
             required
             autocomplete="email" /></label
-        ><button type="submit" class="primary">進入實驗室 →</button>
+        ><div id="profileActions" class="vl3-actions" hidden>
+          <button id="startInvestigation" type="submit" class="primary">開始探究</button>
+          <button id="startReflectionLookup" type="button" class="secondary">補交反思</button>
+        </div>
       </form>
+    </dialog>
+    <dialog id="reflectionDialog" class="vl3-dialog" aria-labelledby="reflectionTitle">
+      <div class="language-row">
+        <button type="button" class="secondary" data-language-switch aria-label="語言切換">語言：中文 / English</button>
+      </div>
+      <div class="vl3-actions">
+        <h2 id="reflectionTitle">補交反思</h2>
+        <button id="reflectionBack" type="button" class="secondary">返回核對個人資料</button>
+      </div>
+      <form id="reflectionVerification" hidden>
+        <p>如資料可核對，驗證碼會寄到舊紀錄登記的電郵，10 分鐘內有效。收不到驗證碼或未能確認紀錄，請聯絡老師核對。</p>
+        <label>電郵驗證碼<input id="reflectionCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required /></label>
+        <button type="submit" class="primary">驗證並查看紀錄</button>
+      </form>
+      <p id="reflectionLookupStatus" role="status"></p>
+      <section id="reflectionReview" hidden>
+        <p id="reflectionRecordOwner" data-student-text></p>
+        <dl>
+          <dt>原始遞交日期及時間（香港時間）</dt><dd><time id="reflectionOriginalTime" data-student-text></time></dd>
+          <dt>最近一次遞交</dt><dd id="reflectionLatest"></dd>
+          <dd id="reflectionLatestDate" hidden><time id="reflectionLatestTime" data-student-text></time></dd>
+          <dt>評分</dt><dd id="reflectionGrade"></dd>
+        </dl>
+        <p id="reflectionGradeNotice" role="status"></p>
+        <div id="reflectionOriginalAnswers"></div>
+        <p id="reflectionCompletion" role="status" hidden>已完成</p>
+        <label id="reflectionConfirmation" class="reflection-confirmation" hidden>
+          <input id="confirmReflectionRecord" type="checkbox" />
+          <span>這是本人的作答紀錄，我確認要為這次遞交補交反思</span>
+        </label>
+        <form id="reflectionSupplement" hidden>
+          <div id="supplementReflectionContext"></div>
+          <label for="supplementReflectionText"></label>
+          <textarea id="supplementReflectionText" required maxlength="3500"></textarea>
+          <button type="submit" class="primary">提交反思</button>
+          <p id="supplementReflectionStatus" role="status"></p>
+        </form>
+      </section>
     </dialog>
     <dialog id="teacherDialog" class="vl3-dialog">
       <div class="language-row">
@@ -458,6 +501,16 @@
             multiple
         /></label>
       </div>
+      <form id="gradeImportForm" hidden>
+        <label>匯入 Excel 評分（.xlsx）<input id="gradeWorkbook" type="file" accept=".xlsx" required /></label>
+        <p>請上載載有最新評分、已在 Excel 儲存的 VL3 報表。系統會按「教師評分」工作表的紀錄識別碼同步分數。</p>
+        <label class="reflection-confirmation">
+          <input id="confirmUngradedRows" type="checkbox" />
+          <span>我確認這份報表中，沒有總分且人工評分全空白的紀錄仍未評分。</span>
+        </label>
+        <button type="submit" class="secondary">同步評分</button>
+        <p id="gradeImportStatus" role="status"></p>
+      </form>
       <section id="paperMaterials" class="paper-materials" hidden aria-labelledby="paperMaterialsTitle">
         <h3 id="paperMaterialsTitle">下載工作紙三及教師教材</h3>
         <p class="muted">完整學生版、完整連參考答案版及 D 教師指引。首次答案保存後才派答案版；時間安排見 D。</p>
